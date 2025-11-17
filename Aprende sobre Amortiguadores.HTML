@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Amortiguadores</title>
+
+<!-- Tipografía Ubuntu -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #F2F2F2;
+    font-family: 'Ubuntu', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+    header {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  header img {
+    width: 230px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    background: transparent;
+  }
+
+
+  /* Contenedor principal estilo game-container */
+  .game-container {
+    background-color: #ffffff;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  /* Título con estilo */
+  h1 {
+    color: #1b2e4a;
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+  }
+
+  h2 {
+    color: #1b2e4a;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  p, li {
+    color: #1b2e4a;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  /* Botones */
+  button {
+    background-color: #F7B923;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 8px auto;
+    transition: background 0.3s;
+    display: block;
+  }
+
+  button:hover {
+    background-color: #e67e00;
+  }
+
+  /* Botones secundarios */
+  .btn-nav {
+    background-color: #F7B923;
+  }
+
+  /* Respuestas */
+  .btn-answer {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+  /* Caja con transparencia estilo header-box */
+  .info-box {
+    background-color: rgba(85, 152, 239, 0.23);
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+  }
+
+  #result {
+    margin-top: 12px;
+    font-weight: 700;
+    color: #1b2e4a;
+    min-height: 1.2em;
+  }
+
+  .timer {
+    margin-top: 10px;
+    color: #1b2e4a;
+    font-weight: 500;
+  }
+
+  ul {
+    text-align: left;
+    margin-top: 10px;
+  }
+
+  #nextQuestionBtn {
+    background-color: #F7B923;
+    color: white;
+    display: none;
+  }
+
+  #nextQuestionBtn:hover {
+    background-color: #e67e00;
+  }
+
+</style>
+</head>
+<body>
+
+  <header>
+  <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Logo Ruta de la Mente">
+</header>
+
+<div class="game-container">
+
+  <h1>Aprende sobre Amortiguadores</h1>
+
+  <!-- Página 1 -->
+  <section id="page1">
+    <div class="info-box">
+      <h2>¿Qué es un amortiguador de dirección?</h2>
+      <p>Es un componente que estabiliza la dirección de la moto, evitando movimientos bruscos o descontrolados.</p>
+    </div>
+    <button class="btn-nav" onclick="nextPage(2)">Siguiente</button>
+  </section>
+
+  <!-- Página 2: Cuestionario -->
+  <section id="page2" style="display:none;">
+    <div class="info-box">
+      <h2>Cuestionario</h2>
+      <p id="question"></p>
+    </div>
+
+    <div id="answers"></div>
+    <p id="result"></p>
+    <div class="timer" id="timer"></div>
+
+    <button id="nextQuestionBtn" onclick="manualNext()">Siguiente</button>
+    <button class="btn-nav" onclick="nextPage(1)">Anterior</button>
+  </section>
+
+  <!-- Página 3: Checklist -->
+  <section id="page3" style="display:none;">
+    <div class="info-box">
+      <h2>Checklist de mantenimiento</h2>
+    </div>
+
+    <ul>
+      <li><input type="checkbox"> Revisa fugas en el amortiguador</li>
+      <li><input type="checkbox"> Asegura que esté bien fijado</li>
+      <li><input type="checkbox"> Limpieza regular</li>
+    </ul>
+
+    <button class="btn-nav" onclick="nextPage(2)">Anterior</button>
+    <button class="btn-nav" onclick="restart()">Reiniciar</button>
+  </section>
+
+</div>
+
+<script>
+let currentPage = 1;
+let currentQuestion = 0;
+let timerInterval;
+let timeLeft = 40;
+
+const questions = [
+  {
+    question: "¿Cuál es la función principal del amortiguador de dirección?",
+    options: [
+      { text: "Evitar movimientos bruscos", correct: true, reason: "Correcto. El amortiguador estabiliza la dirección y evita sacudidas." },
+      { text: "Aumentar la velocidad", correct: false, reason: "Incorrecto. Su función no es hacer más rápida la moto, sino mantener estabilidad." }
+    ]
+  },
+  {
+    question: "¿Dónde se ubica el amortiguador de dirección?",
+    options: [
+      { text: "Entre el chasis y la horquilla delantera", correct: true, reason: "Exacto. Se instala entre la horquilla y el chasis para absorber vibraciones." },
+      { text: "En la rueda trasera", correct: false, reason: "No. Esa zona tiene amortiguadores de suspensión, no de dirección." }
+    ]
+  },
+  {
+    question: "¿Qué tipo de motos suelen necesitarlo más?",
+    options: [
+      { text: "Motos de alta potencia", correct: true, reason: "Correcto. Estas motos generan movimientos bruscos a altas velocidades." },
+      { text: "Bicicletas eléctricas", correct: false, reason: "No. Las bicicletas no tienen el mismo tipo de dirección que una moto." }
+    ]
+  },
+  {
+    question: "¿Qué puede indicar una fuga en el amortiguador de dirección?",
+    options: [
+      { text: "Desgaste o daño interno", correct: true, reason: "Así es. Las fugas significan pérdida de aceite, lo que reduce la eficacia del amortiguador." },
+      { text: "Exceso de velocidad", correct: false, reason: "No. Una fuga no depende de la velocidad, sino del estado del amortiguador." }
+    ]
+  },
+  {
+    question: "¿Cada cuánto se recomienda revisar el amortiguador?",
+    options: [
+      { text: "Cada mantenimiento o revisión general", correct: true, reason: "Correcto. Debe revisarse junto con el resto del sistema de dirección." },
+      { text: "Solo cuando se sienta una vibración", correct: false, reason: "Incorrecto. Esperar a sentir fallas puede ser peligroso." }
+    ]
+  },
+  {
+    question: "¿Qué podría pasar si no funciona correctamente?",
+    options: [
+      { text: "Pérdida de control o 'efecto Jimmy'", correct: true, reason: "Exacto. Un mal amortiguador puede provocar movimientos incontrolables del manubrio." },
+      { text: "Mejor agarre en curvas", correct: false, reason: "No. Al contrario, se pierde estabilidad y control." }
+    ]
+  }
+];
+
+function showPage(page) {
+  document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+  document.getElementById("page" + page).style.display = "block";
+  currentPage = page;
+
+  if (page === 2) startQuiz();
+  if (page === 3) stopTimer();
+}
+
+function nextPage(page) {
+  showPage(page);
+}
+
+function restart() {
+  currentQuestion = 0;
+  stopTimer();
+  showPage(1);
+}
+
+function startQuiz() {
+  currentQuestion = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQuestion >= questions.length) {
+    nextPage(3);
+    return;
+  }
+
+  const q = questions[currentQuestion];
+  document.getElementById("question").textContent = q.question;
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt.text;
+    btn.className = "btn-answer";
+    btn.onclick = () => checkAnswer(opt.correct, opt.reason);
+    answersDiv.appendChild(btn);
+  });
+
+  document.getElementById("result").textContent = "";
+  document.getElementById("timer").textContent = "";
+  document.getElementById("nextQuestionBtn").style.display = "none";
+}
+
+function checkAnswer(correct, reason) {
+  const result = document.getElementById("result");
+  result.textContent = correct ? "✅ " + reason : "❌ " + reason;
+  document.getElementById("answers").innerHTML = "";
+
+  document.getElementById("nextQuestionBtn").style.display = "block";
+  startTimer();
+}
+
+function startTimer() {
+  timeLeft = 40;
+  document.getElementById("timer").textContent = "⏳ Pasando en: " + timeLeft + "s";
+  stopTimer();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft >= 0) {
+      document.getElementById("timer").textContent = "⏳ Pasando en: " + timeLeft + "s";
+    }
+    if (timeLeft <= 0) {
+      manualNext();
+    }
+  }, 1000);
+}
+
+function manualNext() {
+  stopTimer();
+  currentQuestion++;
+  showQuestion();
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+}
+</script>
+
+</body>
+</html>
